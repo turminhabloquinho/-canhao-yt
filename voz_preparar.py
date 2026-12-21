@@ -6,7 +6,7 @@ Cada voz aprovada fica em voz/epXX_gemini.wav (o robô diário usa esse arquivo 
 Voz reprovada é apagada e pedida de novo (até 3 vezes); se continuar ruim, o script termina com erro
 e lista o episódio, para a letra ser ajustada antes do dia dele.
 """
-import base64, difflib, json, os, re, sys, time, unicodedata, urllib.request
+import base64, difflib, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
 import numpy as np
 import motor, voz
 
@@ -14,7 +14,8 @@ SR = motor.SR
 SLOT = motor.LINHA_BEATS * motor.BEAT       # tempo de cada verso na tela
 MAX_VERSO = (SLOT - 0.3) * 1.6               # acima disso nem acelerando cabe
 
-MODELOS_TEXTO = ["gemini-3.8-flash", "gemini-2.5-flash"]  # o primeiro que responder transcreve a voz
+MODELOS_TEXTO = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]
+# o primeiro que responder transcreve a voz; 503/429 = espera e tenta de novo
 
 
 def _palavras(texto):
@@ -34,16 +35,18 @@ def transcrever(cache, pedido="Transcreva exatamente o que é falado neste áudi
     corpo = {"contents": [{"parts": [
         {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(open(cache, "rb").read()).decode()}},
         {"text": pedido}]}]}
-    for modelo in MODELOS_TEXTO:
-        req = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
-            data=json.dumps(corpo).encode(),
-            headers={"x-goog-api-key": open(voz.CHAVE).read().strip(), "Content-Type": "application/json"})
-        try:
-            r = json.load(urllib.request.urlopen(req, timeout=120))
-            return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
-        except Exception as e:
-            print(f"aviso: transcrição com {modelo} falhou: {str(e)[:100]}")
+    for espera in (0, 15, 45):
+        time.sleep(espera)
+        for modelo in MODELOS_TEXTO:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+                data=json.dumps(corpo).encode(),
+                headers={"x-goog-api-key": open(voz.CHAVE).read().strip(), "Content-Type": "application/json"})
+            try:
+                r = json.load(urllib.request.urlopen(req, timeout=120))
+                return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+            except Exception as e:
+                print(f"aviso: transcrição com {modelo} falhou: {str(e)[:100]}")
     return None
 
 
@@ -116,28 +119,39 @@ def garantir(ep, so_conferir=False):
     """Deixa a voz do episódio pronta e conferida. Devolve None se está boa, ou o motivo da reprovação."""
     linhas = [l.strip() for l in ep["letra"].splitlines() if l.strip()]
     cache = os.path.join(voz.PASTA, f"ep{ep['id']:02d}_gemini.wav")
+    marca = cache.replace(".wav", ".conferido")  # só existe depois que frase e ritmo bateram verso a verso
     os.makedirs(voz.PASTA, exist_ok=True)
     motivo = "sem arquivo"
     for tentativa in range(1 if so_conferir else 3):
         if not os.path.exists(cache):
             if so_conferir:
                 break
-            open(cache, "wb").write(voz._tts("\n".join(linhas)))
+            try:
+                dados = voz._tts("\n".join(linhas))
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    return "LIMITE"
+                raise
+            open(cache, "wb").write(dados)
             time.sleep(8)  # respeita o limite por minuto do plano gratuito
         motivo = conferir(cache, linhas)
         if motivo is None and voz.disponivel():
-            r = conferir_versos(cache, linhas)
-            if r == "?":  # API fora do ar: tenta a transcrição inteira, senão vale a conferência do áudio
-                fala = transcrever(cache)
-                if fala is not None and parecido(fala, " ".join(linhas)) < 0.8:
-                    motivo = f"a fala não bate com a letra: {fala[:80]}"
+            if os.path.exists(marca):
+                print(f"ep{ep['id']:02d}: frases e ritmo já conferidos antes")
             else:
-                motivo = r
+                r = conferir_versos(cache, linhas)
+                motivo = "frases não conferidas: a transcrição não respondeu (tenta de novo depois)" if r == "?" else r
+                if motivo is None:
+                    open(marca, "w").write("ok")
         if motivo is None:
             break
         print(f"ep{ep['id']:02d}: tentativa {tentativa + 1} reprovada: {motivo}")
+        if motivo.startswith("frases não conferidas"):
+            break  # a voz pode estar boa: não gasta outra geração
         if not so_conferir:
             os.remove(cache)
+            if os.path.exists(marca):
+                os.remove(marca)
     return motivo
 
 
@@ -150,6 +164,9 @@ def main():
         if not ini <= ep["id"] <= fim or not ep.get("letra") or "compila" in ep["tema"]:
             continue
         motivo = garantir(ep, so_conferir)
+        if motivo == "LIMITE":
+            print(f"ep{ep['id']:02d}: limite diário da API de voz; o resto fica para a próxima execução")
+            break
         if motivo is None:
             print(f"ep{ep['id']:02d}: voz OK")
         else:
