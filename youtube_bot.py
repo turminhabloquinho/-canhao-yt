@@ -6,7 +6,7 @@
   python youtube_bot.py status
 """
 import time, datetime, json, os, random, subprocess, sys
-import motor
+import motor, voz, voz_preparar
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import Flow
@@ -213,6 +213,10 @@ def publicar(qtd=1):
         if chave in pub or not (ep.get("letra") or "compila" in ep["tema"]):
             continue
         base = os.path.join(RAIZ, "saida", f"ep{ep['id']:02d}")
+        if "compila" not in ep["tema"] and voz.disponivel():
+            motivo = voz_preparar.garantir(ep)  # nunca publica episódio novo com voz ruim ou só com música
+            if motivo:
+                raise SystemExit(f"ep{ep['id']:02d} NÃO publicado: voz reprovada ({motivo})")
         if not os.path.exists(base + ".mp4"):
             if "compila" in ep["tema"]:
                 motor.compilar(ep, cal, 60 if "ninar" in ep["tema"] else 30)
@@ -220,6 +224,10 @@ def publicar(qtd=1):
                 motor.render(ep)
         if "compila" not in ep["tema"] and not os.path.exists(base + "_short.mp4"):
             motor.render(ep, vertical=True, limite=6)  # o Short pode faltar mesmo com o vídeo já pronto
+        if "compila" not in ep["tema"] and voz.disponivel():
+            for arq in (base + ".semvoz", base + "_short.semvoz"):
+                if os.path.exists(arq):
+                    raise SystemExit(f"ep{ep['id']:02d} NÃO publicado: a voz falhou na montagem ({os.path.basename(arq)})")
         if "compila" in ep["tema"]:
             vid = enviar(yt, base + ".mp4", ep["titulo"], descricao(ep), ep["tags"], base + ".jpg")
         else:

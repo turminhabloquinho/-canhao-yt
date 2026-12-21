@@ -192,9 +192,14 @@ OBJETOS = [
     (r"beij", "😘"), (r"bal[ãa]o", "🎈"), (r"escola", "🏫"), (r"chocolate", "🍫"), (r"cozinha", "🍳"),
     (r"[áa]gua|nada|nadar|mergulh", "💧"), (r"formas\b", "forma:triangulo"), (r"riu|rir|sorri", "😄"),
     (r"semana|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo", "📅"),
+    # série "Bloquinho no Obby" (fases de blocos)
+    (r"escada|degrau", "🪜"), (r"ponte", "🌉"), (r"labirinto", "🌀"), (r"bandeira|chegada|corrida", "🏁"),
+    (r"presente", "🎁"), (r"[áa]rvore|natal", "🎄"), (r"sino|sininho", "🔔"), (r"neve", "❄️"),
+    (r"nuve(m|ns)", "☁️"), (r"fogos|ano novo", "🎆"), (r"escorreg", "🛝"), (r"vogais", "🔤"),
+    (r"abelha", "🐝"), (r"ilha", "🏝️"), (r"cesta", "🧺"), (r"[óo]culos", "🥽"), (r"capim", "🌾"),
 ]
-NUMEROS = {"um": "1️⃣", "dois": "2️⃣", "três": "3️⃣", "quatro": "4️⃣", "cinco": "5️⃣", "seis": "6️⃣",
-           "sete": "7️⃣", "oito": "8️⃣", "nove": "9️⃣", "dez": "🔟"}
+NUMEROS = {w: f"num:{n}" for n, w in enumerate(  # desenhados: o emoji 1️⃣ sai como caixa vazia no Pillow
+    "um dois três quatro cinco seis sete oito nove dez".split(), 1)}
 _cache_emoji = {}
 
 
@@ -256,6 +261,12 @@ def desenhar_objeto(img, obj, cx, cy, px, cor):
         d.polygon([(cx, cy - r * 0.9), (cx - r * 0.9, cy + r * 0.75), (cx + r * 0.9, cy + r * 0.75)], fill=(40, 120, 230), **contorno)
     elif obj == "forma:retangulo":
         d.rounded_rectangle([cx - r, cy - r * 0.55, cx + r, cy + r * 0.55], radius=8, fill=(170, 90, 220), **contorno)
+    elif obj.startswith("num:"):
+        d.rounded_rectangle([cx - r * 0.8, cy - r * 0.8, cx + r * 0.8, cy + r * 0.8], radius=max(8, px // 8),
+                            fill=(40, 120, 230), **contorno)
+        n = obj[4:]
+        d.text((cx, cy), n, font=fonte(int(px * (0.75 if len(n) == 1 else 0.55))), fill="white", anchor="mm",
+               stroke_width=max(2, px // 40), stroke_fill=(40, 40, 60))
     else:
         e = emoji(obj, px)
         img.paste(e, (int(cx - px / 2), int(cy - px / 2)), e)
