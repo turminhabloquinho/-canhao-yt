@@ -128,10 +128,9 @@ def garantir(ep, so_conferir=False):
                 break
             try:
                 dados = voz._tts("\n".join(linhas))
-            except urllib.error.HTTPError as e:
-                if e.code == 429:
-                    return "LIMITE"
-                raise
+            except Exception as e:  # limite diário (429) ou API fora do ar: fica para a próxima execução
+                print(f"ep{ep['id']:02d}: API de voz não gerou agora: {str(e)[:100]}")
+                return "LIMITE"
             open(cache, "wb").write(dados)
             time.sleep(8)  # respeita o limite por minuto do plano gratuito
         motivo = conferir(cache, linhas)
@@ -156,6 +155,7 @@ def garantir(ep, so_conferir=False):
 
 
 def main():
+    sys.stdout.reconfigure(line_buffering=True)  # log na ordem certa no GitHub
     ini, fim = int(sys.argv[1]), int(sys.argv[2])
     so_conferir = "--so-conferir" in sys.argv
     cal = json.load(open(motor.CAL, encoding="utf-8"))
@@ -163,7 +163,12 @@ def main():
     for ep in cal:
         if not ini <= ep["id"] <= fim or not ep.get("letra") or "compila" in ep["tema"]:
             continue
-        motivo = garantir(ep, so_conferir)
+        try:
+            motivo = garantir(ep, so_conferir)
+        except Exception:
+            import traceback
+            traceback.print_exc(file=sys.stdout)
+            motivo = "erro inesperado na conferência (ver acima)"
         if motivo == "LIMITE":
             print(f"ep{ep['id']:02d}: limite diário da API de voz; o resto fica para a próxima execução")
             break
