@@ -33,6 +33,8 @@ jobs:
         run: |
           git config user.name "robo-bloquinho"
           git config user.email "robo@users.noreply.github.com"
-          git pull --rebase -q || true
           git add voz
-          git diff --cached --quiet || (git commit -m "Vozes conferidas" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Vozes conferidas"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
