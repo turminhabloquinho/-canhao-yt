@@ -29,11 +29,11 @@ def parecido(fala, letra):
     return difflib.SequenceMatcher(None, _palavras(fala), _palavras(letra)).ratio()
 
 
-def transcrever(cache):
+def transcrever(cache, pedido="Transcreva exatamente o que é falado neste áudio, em português. Responda só com o texto falado."):
     """Texto do que a voz fala, ou None se nenhum modelo respondeu (aí vale só a conferência do áudio)."""
     corpo = {"contents": [{"parts": [
         {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(open(cache, "rb").read()).decode()}},
-        {"text": "Transcreva exatamente o que é falado neste áudio, em português. Responda só com o texto falado."}]}]}
+        {"text": pedido}]}]}
     for modelo in MODELOS_TEXTO:
         req = urllib.request.Request(
             f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
@@ -45,6 +45,45 @@ def transcrever(cache):
         except Exception as e:
             print(f"aviso: transcrição com {modelo} falhou: {str(e)[:100]}")
     return None
+
+
+def conferir_versos(cache, linhas):
+    """Confere frase e ritmo verso a verso: corta a fala nos MESMOS pontos que o vídeo usa para acender
+    cada verso na tela, separa os pedaços com silêncio e transcreve um por linha. O pedaço i tem que ser
+    o verso i. Devolve None se bate, o motivo se não bate, ou "?" se a API não respondeu."""
+    som = voz._ler(cache, SR)
+    partes = voz._segmentos(som, SR, linhas)
+    pausa = np.zeros(int(1.5 * SR))
+    junto = np.concatenate([np.concatenate([p, pausa]) for p in partes])
+    tmp = cache.replace(".wav", "_versos.wav")
+    motor.salvar_wav(tmp, junto)
+    pedido = (f"Este áudio tem {len(partes)} trechos falados em português, separados por silêncios longos. "
+              f"Transcreva cada trecho exatamente como foi falado, um trecho por linha, na ordem, "
+              f"sem numerar e sem juntar trechos. Responda só com as {len(partes)} linhas.")
+    try:
+        for _ in range(2):
+            fala = transcrever(tmp, pedido)
+            if fala is None:
+                return "?"
+            ditos = [l.strip() for l in fala.splitlines() if l.strip()]
+            if len(ditos) == len(linhas):
+                break
+        else:
+            print(f"aviso: a transcrição veio com {len(ditos)} linhas para {len(linhas)} versos; vale a conferência geral")
+            nota = parecido(" ".join(ditos), " ".join(linhas))
+            return None if nota >= 0.8 else f"a fala não bate com a letra ({nota:.0%})"
+        geral = parecido(" ".join(ditos), " ".join(linhas))
+        print(f"fala confere {geral:.0%} com a letra")
+        if geral < 0.8:
+            return f"a fala não bate com a letra ({geral:.0%})"
+        for i, (dito, linha) in enumerate(zip(ditos, linhas), 1):
+            nota = parecido(dito, linha)
+            if nota < 0.6:
+                return f"verso {i} fora do ritmo: na tela '{linha[:40]}', falado '{dito[:40]}' ({nota:.0%})"
+        return None
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
 
 
 def conferir(cache, linhas):
@@ -87,12 +126,13 @@ def garantir(ep, so_conferir=False):
             time.sleep(8)  # respeita o limite por minuto do plano gratuito
         motivo = conferir(cache, linhas)
         if motivo is None and voz.disponivel():
-            fala = transcrever(cache)
-            if fala is not None:
-                nota = parecido(fala, " ".join(linhas))
-                print(f"ep{ep['id']:02d}: fala confere {nota:.0%} com a letra")
-                if nota < 0.8:
-                    motivo = f"a fala não bate com a letra ({nota:.0%}): {fala[:80]}"
+            r = conferir_versos(cache, linhas)
+            if r == "?":  # API fora do ar: tenta a transcrição inteira, senão vale a conferência do áudio
+                fala = transcrever(cache)
+                if fala is not None and parecido(fala, " ".join(linhas)) < 0.8:
+                    motivo = f"a fala não bate com a letra: {fala[:80]}"
+            else:
+                motivo = r
         if motivo is None:
             break
         print(f"ep{ep['id']:02d}: tentativa {tentativa + 1} reprovada: {motivo}")

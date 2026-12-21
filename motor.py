@@ -183,7 +183,7 @@ OBJETOS = [
     (r"gat(a|o|inh)|miau", "🐱"), (r"patinho|pato|quá", "🦆"), (r"pintinho|piu", "🐥"),
     (r"escova", "🪥"), (r"dent", "🦷"), (r"sab[ãa]o|espuma", "🧼"), (r"bolhas?", "🫧"), (r"banh", "🛁"),
     (r"m[ãa]o\b|m[ãa]ozinha|m[ãa]os\b|palminha|palma", "👏"), (r"\bpé\b|pezinho", "🦶"),
-    (r"cabeça", "🙆"), (r"olhos|olhinhos", "👀"), (r"orelhas", "👂"), (r"nariz", "👃"), (r"joelho", "🦵"),
+    (r"cabeça", "🙆"), (r"olhos|olhinhos", "👀"), (r"orelhas?", "👂"), (r"nariz", "👃"), (r"joelho", "🦵"),
     (r"carrinho|carro\b|bi-bi", "🚗"), (r"[ôo]nibus", "🚌"), (r"bombeiro", "🚒"), (r"caminh[ãa]o", "🚚"),
     (r"trem", "🚂"), (r"avi[ãa]o", "✈️"), (r"\bbola\b", "⚽"), (r"bonecas?", "🪆"), (r"livros?", "📚"),
     (r"brinquedo", "🧸"), (r"caixa", "📦"), (r"tambor", "🥁"), (r"soldad|marcha", "💂"), (r"porta", "🚪"),
@@ -197,6 +197,11 @@ OBJETOS = [
     (r"presente", "🎁"), (r"[áa]rvore|natal", "🎄"), (r"sino|sininho", "🔔"), (r"neve", "❄️"),
     (r"nuve(m|ns)", "☁️"), (r"fogos|ano novo", "🎆"), (r"escorreg", "🛝"), (r"vogais", "🔤"),
     (r"abelha", "🐝"), (r"ilha", "🏝️"), (r"cesta", "🧺"), (r"[óo]culos", "🥽"), (r"capim", "🌾"),
+    (r"fase|plataforma|ch[ãa]o\b|obby", "🧱"), (r"pul(a|o|e|ar|inho)", "🦘"), (r"sub(ir|indo|iu)|levanta", "⬆️"),
+    (r"agacha|pequenininho", "⬇️"), (r"ganh(ou|amos)|passamos|venc", "🏆"), (r"sa[íi]da", "🚪"),
+    (r"corr(er|e|endo)", "🏃"), (r"colet", "🧺"), (r"frutas?\b", "🍎"), (r"noite", "🌙"), (r"manh[ãa]", "🌞"),
+    (r"limp(inho|inha|o)|cheiros", "🧼"), (r"\bano\b", "🎆"), (r"feliz|divertid", "😄"),
+    (r"amig|junt(o|inho)|ajud", "🤝"),
 ]
 NUMEROS = {w: f"num:{n}" for n, w in enumerate(  # desenhados: o emoji 1️⃣ sai como caixa vazia no Pillow
     "um dois três quatro cinco seis sete oito nove dez".split(), 1)}
