@@ -1,0 +1,38 @@
+name: Preparar e conferir a voz dos proximos episodios
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 10:00 de Brasilia, antes do episodio das 17:37
+  workflow_dispatch:
+    inputs:
+      ini: { description: "Primeiro episodio", default: "44" }
+      fim: { description: "Ultimo episodio", default: "58" }
+permissions:
+  contents: write
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install numpy pillow
+      - name: Chave da voz
+        env:
+          BOT_SEGREDOS: ${{ secrets.BOT_SEGREDOS }}
+        run: |
+          python - <<'PY'
+          import json, os
+          open("gemini_key.txt", "w").write(json.loads(os.environ["BOT_SEGREDOS"])["gemini_key"])
+          PY
+      - name: Gerar e conferir
+        run: python voz_preparar.py "${{ github.event.inputs.ini || '44' }}" "${{ github.event.inputs.fim || '58' }}"
+      - name: Guardar as vozes aprovadas
+        if: always()
+        run: |
+          git config user.name "robo-bloquinho"
+          git config user.email "robo@users.noreply.github.com"
+          git pull --rebase -q || true
+          git add voz
+          git diff --cached --quiet || (git commit -m "Vozes conferidas" && git push)
