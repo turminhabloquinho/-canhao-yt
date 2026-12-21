@@ -133,7 +133,10 @@ def garantir(ep, so_conferir=False):
                 return "LIMITE"
             open(cache, "wb").write(dados)
             time.sleep(8)  # respeita o limite por minuto do plano gratuito
-        motivo = conferir(cache, linhas)
+        try:
+            motivo = conferir(cache, linhas)
+        except Exception:  # arquivo estragado (gravação cortada): apaga e gera de novo
+            motivo = "arquivo de voz estragado"
         if motivo is None and voz.disponivel():
             if os.path.exists(marca):
                 print(f"ep{ep['id']:02d}: frases e ritmo já conferidos antes")
