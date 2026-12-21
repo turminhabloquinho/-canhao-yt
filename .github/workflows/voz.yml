@@ -1,7 +1,7 @@
 name: Preparar e conferir a voz dos proximos episodios
 on:
   schedule:
-    - cron: "0 13 * * *"   # 10:00 de Brasilia, antes do episodio das 17:37
+    - cron: "0 13,17 * * *"   # 10:00 e 14:00 de Brasilia, antes do episodio das 17:37
   workflow_dispatch:
     inputs:
       ini: { description: "Primeiro episodio", default: "44" }
