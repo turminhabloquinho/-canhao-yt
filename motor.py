@@ -168,7 +168,7 @@ def destaque(linha, idx):
 # O que o verso fala aparece na tela: emoji colorido (fonte Noto, licença OFL) ou forma desenhada.
 EMOJI_FONTE = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 OBJETOS = [
-    (r"quadrad", "forma:quadrado"), (r"c[ií]rculo|bolinha|redond", "forma:circulo"),
+    (r"quadrad", "forma:quadrado"), (r"c[ií]rculo|bolinha(?! (?:vermelh|amarel|azul|verde|rox))|redond", "forma:circulo"),
     (r"tri[aâ]ngulo", "forma:triangulo"), (r"ret[aâ]ngulo", "forma:retangulo"),
     (r"vermelh", "🔴"), (r"amarel", "🟡"), (r"azul", "🔵"), (r"verde|verdinho", "🟢"), (r"roxo|violeta", "🟣"),
     (r"morango", "🍓"), (r"maçã", "🍎"), (r"banana", "🍌"), (r"uva", "🍇"), (r"laranja", "🍊"),
@@ -191,7 +191,7 @@ OBJETOS = [
     (r"cora[çc][ãa]o", "❤️"), (r"curativo", "🩹"), (r"dod[óo]i|caiu", "🤕"), (r"abra[çc]o", "🤗"),
     (r"beij", "😘"), (r"bal[ãa]o", "🎈"), (r"escola", "🏫"), (r"chocolate", "🍫"), (r"cozinha", "🍳"),
     (r"[áa]gua|nada|nadar|mergulh", "💧"), (r"formas\b", "forma:triangulo"), (r"riu|rir|sorri", "😄"),
-    (r"semana|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo", "📅"),
+    (r"(?:semana|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)s?\b", "📅"), (r"luz(?:es)?\b", "💡"),
     # série "Bloquinho no Obby" (fases de blocos)
     (r"escada|degrau", "🪜"), (r"ponte", "🌉"), (r"labirinto", "🌀"), (r"bandeira|chegada|corrida", "🏁"),
     (r"presente", "🎁"), (r"[áa]rvore|natal", "🎄"), (r"sino|sininho", "🔔"), (r"neve", "❄️"),
@@ -248,7 +248,7 @@ def emoji(car, px):
     if chave not in _cache_emoji:
         fnt = ImageFont.truetype(EMOJI_FONTE, 109)
         tela = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
-        ImageDraw.Draw(tela).text((80, 80), car, font=fnt, embedded_color=True, anchor="mm")
+        ImageDraw.Draw(tela).text((80, 80), car.replace("\ufe0f", ""), font=fnt, embedded_color=True, anchor="mm")
         caixa = tela.getbbox() or (0, 0, 160, 160)
         _cache_emoji[chave] = tela.crop(caixa).resize((px, px), Image.LANCZOS)
     return _cache_emoji[chave]
