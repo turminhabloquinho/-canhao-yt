@@ -206,6 +206,13 @@ OBJETOS = [
 NUMEROS = {w: f"num:{n}" for n, w in enumerate(  # desenhados: o emoji 1️⃣ sai como caixa vazia no Pillow
     "um dois três quatro cinco seis sete oito nove dez".split(), 1)}
 _cache_emoji = {}
+# a forma já é desenhada nesta cor: a bolinha da mesma cor ao lado confunde ("quadrado vermelho" + 🔴)
+COR_DA_FORMA = {"forma:quadrado": "🔴", "forma:circulo": "🟡", "forma:triangulo": "🔵", "forma:retangulo": "🟣"}
+
+
+def sem_bola_repetida(achados):
+    repetidas = {COR_DA_FORMA.get(o) for _, o in achados}
+    return [(p, o) for p, o in achados if o not in repetidas]
 
 
 def objetos(linha):
@@ -216,6 +223,7 @@ def objetos(linha):
         m = re.search(r"\b(?:" + padrao + ")", l)  # início de palavra: "uva" não casa com "chuva"
         if m and obj not in [o for _, o in achados]:
             achados.append((m.start(), obj))
+    achados = sem_bola_repetida(achados)
     nums, vistos = [], set()
     for m in re.finditer(r"\b(" + "|".join(NUMEROS) + r")\b", l):
         if m.group(1) not in vistos:
@@ -234,6 +242,7 @@ def objetos_no_tempo(linha):
         m = re.search(r"\b(?:" + padrao + ")", l)
         if m and obj not in [o for _, o in achados]:
             achados.append((m.start(), obj))
+    achados = sem_bola_repetida(achados)
     nums, vistos = [], set()
     for m in re.finditer(r"\b(" + "|".join(NUMEROS) + r")\b", l):
         if m.group(1) not in vistos:
