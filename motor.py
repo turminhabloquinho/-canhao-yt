@@ -170,7 +170,7 @@ EMOJI_FONTE = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 OBJETOS = [
     (r"quadrad", "forma:quadrado"), (r"c[ií]rculo|bolinha(?! (?:vermelh|amarel|azul|verde|rox))|redond", "forma:circulo"),
     (r"tri[aâ]ngulo", "forma:triangulo"), (r"ret[aâ]ngulo", "forma:retangulo"),
-    (r"vermelh", "🔴"), (r"amarel", "🟡"), (r"azul", "🔵"), (r"verde|verdinho", "🟢"), (r"roxo|violeta", "🟣"),
+    (r"vermelh", "🔴"), (r"amarel", "🟡"), (r"azul", "🔵"), (r"verde|verdinh[oa]", "🟢"), (r"roxo|violeta", "🟣"),
     (r"morango", "🍓"), (r"maçã", "🍎"), (r"banana", "🍌"), (r"uva", "🍇"), (r"laranja", "🍊"),
     (r"kiwi", "🥝"), (r"mirtilo", "🫐"), (r"cenoura", "🥕"), (r"br[óo]colis", "🥦"), (r"ab[óo]bora", "🎃"),
     (r"feij[ãa]o", "🫘"), (r"leite", "🥛"), (r"sorvete", "🍦"), (r"chocolate", "🍫"), (r"pirulito", "🍭"),
