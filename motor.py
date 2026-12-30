@@ -187,7 +187,7 @@ OBJETOS = [
     (r"carrinho|carro\b|bi-bi", "🚗"), (r"[ôo]nibus", "🚌"), (r"bombeiro", "🚒"), (r"caminh[ãa]o", "🚚"),
     (r"trem", "🚂"), (r"avi[ãa]o", "✈️"), (r"\bbola\b", "⚽"), (r"bonecas?", "🪆"), (r"livros?", "📚"),
     (r"brinquedo", "🧸"), (r"caixa", "📦"), (r"tambor", "🥁"), (r"soldad|marcha", "💂"), (r"porta", "🚪"),
-    (r"casa|telhado", "🏠"), (r"chap[ée]u", "🎩"), (r"deitar|dormir|dorme|ninar|sonhar", "😴"),
+    (r"casa(?!co)|telhado", "🏠"), (r"chap[ée]u", "🎩"), (r"deitar|dormir|dorme|ninar|sonhar", "😴"),
     (r"cora[çc][ãa]o", "❤️"), (r"curativo", "🩹"), (r"dod[óo]i|caiu", "🤕"), (r"abra[çc]o", "🤗"),
     (r"beij", "😘"), (r"bal[ãa]o", "🎈"), (r"escola", "🏫"), (r"chocolate", "🍫"), (r"cozinha", "🍳"),
     (r"[áa]gua|nada|nadar|mergulh", "💧"), (r"formas\b", "forma:triangulo"), (r"riu|rir|sorri", "😄"),
@@ -202,6 +202,18 @@ OBJETOS = [
     (r"corr(er|e|endo)", "🏃"), (r"colet", "🧺"), (r"frutas?\b", "🍎"), (r"noite", "🌙"), (r"manh[ãa]", "🌞"),
     (r"limp(inho|inha|o)|cheiros", "🧼"), (r"\bano\b", "🎆"), (r"feliz|divertid", "😄"),
     (r"amig|junt(o|inho)|ajud", "🤝"),
+    # lote "Bloquinho Descobre" (59 a 72)
+    (r"sirene", "🚨"), (r"capacete", "⛑️"), (r"mangueira", "🧯"), (r"fogo\b|forno", "🔥"), (r"obrigad", "💖"),
+    (r"pegada", "🐾"), (r"dinossauro", "🦕"), (r"tiranossauro", "🦖"), (r"folh", "🍃"), (r"tesouro", "💎"),
+    (r"foguete", "🚀"), (r"planeta", "🪐"), (r"terra\b", "🌍"), (r"espaço", "🌌"), (r"cometa", "☄️"),
+    (r"médic|doutor", "🩺"), (r"boca\b", "👄"), (r"termômetro", "🌡️"), (r"padaria|padeiro", "🥖"),
+    (r"p[ãa]o(zinho)?\b|p[ãa]ezinhos|pães", "🍞"), (r"bolo\b", "🍰"), (r"trenzinho", "🚂"), (r"vagão", "🚃"),
+    (r"mágica", "✨"), (r"por favor|desculpa", "🙏"), (r"bom dia", "🌞"), (r"verão", "☀️"), (r"primavera", "🌸"),
+    (r"outono", "🍂"), (r"inverno|frio\b", "❄️"), (r"casaco", "🧥"), (r"lixo|lixeira", "🗑️"), (r"papel", "📄"),
+    (r"plástico", "🧴"), (r"vidro", "🫙"), (r"recicl", "♻️"), (r"sement", "🌱"), (r"vasinho", "🪴"),
+    (r"caracol", "🐌"), (r"tomate", "🍅"), (r"amor\b", "❤️"), (r"festa\b", "🎉"), (r"velinha", "🕯️"),
+    (r"laço", "🎀"), (r"aniversário", "🎂"), (r"safári", "🚙"), (r"girafa", "🦒"), (r"zebra", "🦓"),
+    (r"hipopótamo", "🦛"), (r"coelho", "🐰"), (r"barquinho", "⛵"),
 ]
 NUMEROS = {w: f"num:{n}" for n, w in enumerate(  # desenhados: o emoji 1️⃣ sai como caixa vazia no Pillow
     "um dois três quatro cinco seis sete oito nove dez".split(), 1)}
