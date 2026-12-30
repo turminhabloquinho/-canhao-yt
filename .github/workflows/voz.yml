@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       ini: { description: "Primeiro episodio", default: "44" }
-      fim: { description: "Ultimo episodio", default: "58" }
+      fim: { description: "Ultimo episodio", default: "72" }
 permissions:
   contents: write
 jobs:
@@ -27,7 +27,7 @@ jobs:
           open("gemini_key.txt", "w").write(json.loads(os.environ["BOT_SEGREDOS"])["gemini_key"])
           PY
       - name: Gerar e conferir
-        run: python voz_preparar.py "${{ github.event.inputs.ini || '44' }}" "${{ github.event.inputs.fim || '58' }}"
+        run: python voz_preparar.py "${{ github.event.inputs.ini || '44' }}" "${{ github.event.inputs.fim || '72' }}"
       - name: Guardar as vozes aprovadas
         if: always()
         run: |
